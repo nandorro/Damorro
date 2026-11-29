@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Damorro</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tema="clasicas">
+<canvas id="estrellas"></canvas>
+<div id="cargando">Preparando el tablero…<small>La primera vez tarda un poco.</small></div>
+
+<main id="juego">
+  <header id="barra">
+    <h1>DAMORRO</h1>
+    <button class="icono" id="bSonido" title="Poner o quitar el sonido"></button>
+    <button class="icono" id="bCompleta" title="Pantalla completa"></button>
+    <button class="icono" id="bMenu" title="Menú">☰</button>
+  </header>
+  <section class="jugador" id="arriba"></section>
+  <div id="escena">
+    <div id="marco"><div id="tablero"></div></div>
+    <div id="soplo" role="alert" hidden><span>💨</span><b>¡Soplada por no comer!</b><small id="soploQuien"></small></div>
+  </div>
+  <section class="jugador" id="abajo"></section>
+  <div id="aviso"></div>
+  <nav id="acciones">
+    <button id="bDeshacer"><span>↩</span>Deshacer</button>
+    <button id="bTablas"><span>🤝</span>Tablas</button>
+    <button id="bReglas"><span>📖</span>Reglas</button>
+  </nav>
+</main>
+
+<div class="velo" id="vMenu" hidden>
+  <div class="menu">
+    <header>
+      <h2 class="logo">DAMORRO</h2>
+      <p>Damas españolas</p>
+      <div class="esquina">
+        <button class="icono" id="mSonido" title="Poner o quitar el sonido"></button>
+        <button class="icono" id="mCompleta" title="Pantalla completa"></button>
+      </div>
+    </header>
+    <button class="principal" id="bContinuar">▶ Continuar la partida</button>
+
+        <div class="opciones" id="oTema" hidden></div>
+    <p class="reparto" id="reparto"></p>
+
+    <h3>Rival</h3>
+    <div class="opciones" id="oModo">
+      <button data-v="maquina"><b>🤖 La máquina</b></button>
+      <button data-v="dos"><b>👥 Dos jugadores</b></button>
+    </div>
+
+    <div id="soloMaquina">
+      <h3>Tu color</h3>
+      <div class="opciones" id="oColor"></div>
+      <h3>Dificultad</h3>
+      <div class="opciones" id="oNivel">
+        <button data-v="1"><b>★☆☆</b><small>Fácil</small></button>
+        <button data-v="2"><b>★★☆</b><small>Media</small></button>
+        <button data-v="3"><b>★★★</b><small>Difícil</small></button>
+      </div>
+    </div>
+
+    <h3>Tablas con solo damas y sin comer</h3>
+    <div class="opciones" id="oLimite">
+      <button data-v="25"><b>25 jugadas</b></button>
+      <button data-v="40"><b>40 jugadas</b></button>
+    </div>
+    <button class="principal" id="bEmpezar">✨ Partida nueva</button>
+  </div>
+</div>
+
+<div class="velo" id="vReglas" hidden>
+  <div class="caja">
+    <h2>Damas españolas</h2>
+    <ul>
+      <li>Arrastra la ficha hasta su casilla. En una captura en cadena, suéltala en cada salto.</li>
+      <li>Se juega en las casillas claras. Empieza el primer bando (las blancas).</li>
+      <li>El peón avanza una casilla en diagonal; nunca retrocede, tampoco para comer.</li>
+      <li>Puedes mover sin comer, pero entonces te soplan la ficha que tenía que comer, no la que mueves (salvo que la movida fuera la única que podía comer).</li>
+      <li>Si empiezas a comer y puedes seguir saltando, debes seguir.</li>
+      <li>Si hay varias capturas posibles, eliges la que quieras.</li>
+      <li>Las fichas comidas se retiran al terminar la jugada y no se pueden saltar dos veces.</li>
+      <li>Al llegar a la última fila el peón se corona dama y termina el turno.</li>
+      <li>La dama se mueve y come en las cuatro diagonales, a cualquier distancia.</li>
+      <li>Ganas si el rival se queda sin fichas o sin jugadas.</li>
+      <li>Tablas: de mutuo acuerdo, por repetir tres veces la posición, o tras 25/40 jugadas solo de damas sin comer.</li>
+    </ul>
+    <button class="principal" id="bCerrarReglas">Entendido</button>
+  </div>
+</div>
+
+<div class="velo" id="vMensaje" hidden>
+  <div class="caja">
+    <div id="mIcono"></div>
+    <h2 id="mTitulo"></h2>
+    <p id="mTexto"></p>
+    <button class="principal" id="mSi">Aceptar</button>
+    <button id="mNo">No</button>
+  </div>
+</div>
+
+<script src="piezas.js"></script>
+<script src="sonido.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script src="motor.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
