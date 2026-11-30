@@ -24,8 +24,17 @@ const img = (color, n, dama = false) => `<img alt="" src="${imagenFicha(ajustes.
 
 // con el segundo bando abajo se gira el tablero media vuelta
 const girado = () => p && p.modo === "maquina" && p.color === "n";
+// Casilla de pantalla en la que se ve la casilla i del juego. Se refleja para que las fichas
+// queden en las oscuras (con clara abajo a la derecha) y se suman los cuartos de vuelta del botón.
+function visual(i) {
+  let f = Math.floor(i / 8), c = 7 - i % 8;
+  const cuartos = ((girado() ? 2 : 0) + (ajustes ? ajustes.giro : 0)) % 4;
+  for (let k = 0; k < cuartos; k++) [f, c] = [c, 7 - f];
+  return f * 8 + c;
+}
+const delJuego = v => [...Array(64).keys()].find(i => visual(i) === v);
 function colocar(el, i) {
-  const v = girado() ? 63 - i : i;
+  const v = visual(i);
   el.style.left = (v % 8) * 12.5 + "%";
   el.style.top = Math.floor(v / 8) * 12.5 + "%";
 }
@@ -33,7 +42,8 @@ function colocar(el, i) {
 function crearCasillas() {
   for (let i = 0; i < 64; i++) {
     const c = document.createElement("div");
-    c.className = "casilla" + ((Math.floor(i / 8) + i % 8) % 2 === 0 ? " clara" : "");
+    // se juega en las casillas (fila + columna) par: esas son las oscuras
+    c.className = "casilla" + ((Math.floor(i / 8) + i % 8) % 2 === 1 ? " clara" : "");
     $("tablero").appendChild(c);
     casillas.push(c);
   }
@@ -66,7 +76,7 @@ function pintarFichas() {
 
 function chispas(i, cuantas = 16) {
   const colores = TEMAS[ajustes.tema].chispas;
-  const v = girado() ? 63 - i : i;
+  const v = visual(i);
   const x = (v % 8) * 12.5 + 5.15, y = Math.floor(v / 8) * 12.5 + 5.15;
   for (let k = 0; k < cuantas; k++) {
     const c = document.createElement("i");
@@ -117,7 +127,7 @@ function textos() {
   $("aviso").textContent = aviso;
   $("bDeshacer").disabled = ocupado || !p.puedeDeshacer;
   $("bTablas").disabled = ocupado || !meToca();
-  $("bMenu").disabled = ocupado;
+  $("bMenu").disabled = $("bGirar").disabled = ocupado;
 }
 const quedan_de = color => [...p.tablero].filter(x => x.toLowerCase() === color).length;
 
@@ -157,7 +167,7 @@ async function soplar(jugada, casilla) {
   $("soploQuien").textContent = `${bando(color)} pierde ${nombre ? "a " + nombre : "una ficha"}`;
   casillas[casilla].classList.add("victima");
   // el cartel se pone en la mitad contraria para no tapar la ficha
-  const fila = Math.floor((girado() ? 63 - casilla : casilla) / 8);
+  const fila = Math.floor(visual(casilla) / 8);
   $("soplo").style.top = fila < 4 ? "70%" : "30%";
   $("soplo").hidden = false;
   Sonido.suena("soplo");
@@ -230,8 +240,7 @@ function puntero(e, alzado = e.pointerType === "touch" ? .45 : 0) {
 }
 function casillaEn({ x, y }) {
   if (x < 0 || x >= 8 || y < 0 || y >= 8) return -1;
-  const v = Math.floor(y) * 8 + Math.floor(x);
-  return girado() ? 63 - v : v;
+  return delJuego(Math.floor(y) * 8 + Math.floor(x));
 }
 function llevar(e) {
   const q = puntero(e);
@@ -315,6 +324,21 @@ async function mostrar(estado) {
   pintarFichas();
   refrescar();
   await turnoMaquina();
+}
+
+// un cuarto de vuelta a la derecha; las fichas siguen derechas y en sus casillas
+async function girarTablero() {
+  if (ocupado || arrastre || !p) return;
+  ajustes.giro = (ajustes.giro + 1) % 4;
+  $("tablero").classList.add("sinTransicion");
+  casillas.forEach(colocar);
+  // a mitad de una captura en cadena la ficha está donde llegó, no donde salió
+  fichas.forEach((f, i) => colocar(f, camino.length && i === camino[0] ? camino[camino.length - 1] : i));
+  $("marco").animate([{ rotate: "-90deg" }, { rotate: "0deg" }], { duration: 380, easing: "ease-out" });
+  Sonido.suena("tocar");
+  void $("tablero").offsetWidth;   // que las posiciones nuevas se apliquen sin deslizarse
+  $("tablero").classList.remove("sinTransicion");
+  await llamar("ajustes", { giro: ajustes.giro });
 }
 
 // ---------------------------------------------------------------- menú y ajustes
@@ -455,6 +479,7 @@ $("bTablas").onclick = async () => {
   if (r.aceptadas) await celebrar();
   else await preguntar("No hay trato", "La máquina cree que va ganando y quiere seguir.");
 };
+$("bGirar").onclick = girarTablero;
 $("bReglas").onclick = () => $("vReglas").hidden = false;
 $("bCerrarReglas").onclick = () => $("vReglas").hidden = true;
 

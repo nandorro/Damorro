@@ -2,7 +2,7 @@
 
 Tablero de 8x8 como cadena de 64 caracteres, fila 0 arriba (lado de las negras).
 'b'/'n' = peón blanco/negro, 'B'/'N' = dama, '.' = vacía.
-Se juega en las casillas claras: (fila + columna) par.
+Se juega en las casillas (fila + columna) par; la pantalla las pinta oscuras.
 """
 import json
 import os
@@ -308,7 +308,7 @@ class Partida:
 # ---------------------------------------------------------------- puente con la interfaz
 
 AJUSTES = {"tema": "clasicas", "sonido": True, "completa": False,
-           "modo": "maquina", "color": "b", "nivel": 2, "limite": 25}
+           "modo": "maquina", "color": "b", "nivel": 2, "limite": 25, "giro": 0}
 
 _partida = None
 _fichero = None
