@@ -406,29 +406,34 @@ function preguntar(titulo, texto, si = "Aceptar", no = null, icono = "") {
 
 // ---------------------------------------------------------------- pantalla completa
 
-let completaAndroid = false;
-const estaCompleta = () => window.Android ? completaAndroid : !!document.fullscreenElement;
+// agrandado = solo se ve el tablero; además se pide la pantalla completa si el aparato la tiene
+let completa = false;
 
 function iconoCompleta() {
+  document.body.classList.toggle("soloTablero", completa);
   for (const id of ["bCompleta", "mCompleta"]) {
-    $(id).textContent = estaCompleta() ? "🗗" : "⛶";
-    $(id).title = estaCompleta() ? "Salir de pantalla completa" : "Pantalla completa";
+    $(id).textContent = completa ? "🗗" : "⛶";
+    $(id).title = completa ? "Volver a ver todo" : "Agrandar: solo el tablero";
   }
 }
 
 function alternarCompleta() {
+  completa = !completa;
   if (window.Android) {
-    completaAndroid = !completaAndroid;
-    Android.pantallaCompleta(completaAndroid);
-    ajustar({ completa: completaAndroid });
-  } else if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else {
+    Android.pantallaCompleta(completa);
+    ajustar({ completa });
+  } else if (!completa) {
+    if (document.fullscreenElement) document.exitFullscreen();
+  } else if (document.documentElement.requestFullscreen) {   // el iPhone no la tiene
     document.documentElement.requestFullscreen().catch(() => {});
   }
   iconoCompleta();
 }
-document.addEventListener("fullscreenchange", iconoCompleta);
+// salir con Esc también devuelve todo lo demás
+document.addEventListener("fullscreenchange", () => {
+  completa = !!document.fullscreenElement;
+  iconoCompleta();
+});
 
 // ---------------------------------------------------------------- fondo
 
@@ -453,7 +458,7 @@ for (const id of ["bSonido", "mSonido"]) $(id).onclick = () => {
   ajustar({ sonido: !ajustes.sonido });
   Sonido.suena("tocar");
 };
-$("bCompleta").onclick = $("mCompleta").onclick = alternarCompleta;
+$("bCompleta").onclick = $("mCompleta").onclick = $("bSalirCompleta").onclick = alternarCompleta;
 $("bMenu").onclick = () => { if (!ocupado) abrirMenu(); };
 $("bContinuar").onclick = () => { cerrarMenu(); turnoMaquina(); };
 $("bEmpezar").onclick = async () => {
@@ -483,10 +488,11 @@ $("bGirar").onclick = girarTablero;
 $("bReglas").onclick = () => $("vReglas").hidden = false;
 $("bCerrarReglas").onclick = () => $("vReglas").hidden = true;
 
-// botón atrás de Android: cierra la ventana abierta; desde la partida va al menú
+// botón atrás de Android: cierra la ventana abierta; con solo el tablero lo devuelve todo; si no, al menú
 function atras() {
   if (!$("vReglas").hidden) { $("vReglas").hidden = true; return true; }
   if (!$("vMensaje").hidden) { $("mNo").hidden ? $("mSi").click() : $("mNo").click(); return true; }
+  if ($("vMenu").hidden && completa) { alternarCompleta(); return true; }
   if ($("vMenu").hidden) { if (!ocupado) abrirMenu(); return true; }
   return false;
 }
@@ -503,7 +509,7 @@ addEventListener("resize", cielo);
   ajustes = r.ajustes;
   aplicarAjustes();
   if (window.Android && ajustes.completa) {
-    completaAndroid = true;
+    completa = true;
     Android.pantallaCompleta(true);
   }
   iconoCompleta();

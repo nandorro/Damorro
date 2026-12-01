@@ -143,6 +143,13 @@ h1, .logo {
 .reparto { font-size:12px; opacity:.75; text-align:center; line-height:1.5; }
 .reparto:empty { display:none; }
 
+/* agrandado: solo el tablero y un botón discreto para volver */
+#bSalirCompleta { display:none; }
+body.soloTablero #juego { display:block; max-width:none; padding:0; }
+body.soloTablero #juego > :not(#escena, #bSalirCompleta) { display:none; }
+body.soloTablero #escena { height:100%; }
+body.soloTablero #bSalirCompleta { display:block; position:absolute; top:8px; right:8px; z-index:11; opacity:.55; }
+
 /* pantallas bajas: todo más compacto para dejar sitio al tablero */
 @media (max-height:640px) {
   #juego { gap:5px; padding:5px; }
